@@ -168,6 +168,14 @@ class Sale extends Model
         return max(0, (float) $this->paid - (float) $this->total);
     }
 
+    public function hasContactAndAddress(): bool
+    {
+        $contact = filled($this->contact_number) ? $this->contact_number : $this->customer?->phone;
+        $address = filled($this->address) ? $this->address : $this->customer?->address;
+
+        return filled($contact) && filled($address);
+    }
+
     protected static function booted()
     {
         static::deleting(function ($sale) {

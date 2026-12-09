@@ -86,12 +86,32 @@
 
             </table>
         </div>
+        @php
+            $canPrint = $record->hasContactAndAddress();
+        @endphp
+        @if (! $canPrint)
+            <div class="mt-3 rounded-lg border border-danger-300 bg-danger-50 px-3 py-2 text-sm text-danger-700">
+                Print is disabled because address or contact number is blank.
+            </div>
+        @endif
     </div>
     <div class="receipt">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding-bottom:6px">
             <div style="margin-left:auto;display:flex;gap:6px;align-items:center;">
-                <button id="saveImageBtn" type="button" style="font-size:11px;padding:4px;border:1px solid #333;background:#FF7A14;border-radius:4px;cursor:pointer;color:#fff;width:100px">Save</button>
-                <button id="printBtn" type="button" style="font-size:11px;padding:4px 6px;border:1px solid #333;background:#fff;border-radius:4px;cursor:pointer;">Print</button>
+                <button
+                    id="saveImageBtn"
+                    type="button"
+                    @disabled(! $canPrint)
+                    title="{{ $canPrint ? '' : 'Address and contact number are required to print' }}"
+                    style="font-size:11px;padding:4px;border:1px solid #333;background:#FF7A14;border-radius:4px;color:#fff;width:100px;{{ $canPrint ? 'cursor:pointer;' : 'opacity:0.5;cursor:not-allowed;' }}"
+                >Save</button>
+                <button
+                    id="printBtn"
+                    type="button"
+                    @disabled(! $canPrint)
+                    title="{{ $canPrint ? '' : 'Address and contact number are required to print' }}"
+                    style="font-size:11px;padding:4px 6px;border:1px solid #333;background:#fff;border-radius:4px;{{ $canPrint ? 'cursor:pointer;' : 'opacity:0.5;cursor:not-allowed;' }}"
+                >Print</button>
             </div>
         </div>
         <div class="header text-center">
@@ -184,9 +204,10 @@
                 const printBtn = document.getElementById('printBtn');
 
                 // focus the print button when the receipt page loads
-                if (printBtn) {
+                if (printBtn && !printBtn.disabled) {
                     printBtn.focus();
                     printBtn.addEventListener('click', async function(){
+                        if (printBtn.disabled) return;
                         printBtn.style.display = 'none';
                         if (saveBtn) saveBtn.style.display = 'none';
 
@@ -217,6 +238,7 @@
                     await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
                 }
                 saveBtn.addEventListener('click', async function(){
+    if (saveBtn.disabled) return;
     const prevSaveDisplay = saveBtn.style.display;
     const prevPrintDisplay = printBtn ? printBtn.style.display : null;
     try {
@@ -265,8 +287,6 @@
         alert('Failed to save image: ' + (e.message || e));
     }
 });
-
-
             })();
         </script>
     @endpush

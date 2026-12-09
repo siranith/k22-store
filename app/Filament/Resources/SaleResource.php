@@ -134,7 +134,11 @@ class SaleResource extends Resource
                 ->label('')
                 ->icon('heroicon-o-printer')
                 ->button()
-                ->color(fn (Sale $record) => $record->customer_type === 'guest' ? 'danger' : 'gray'),
+                ->color(fn (Sale $record) => $record->customer_type === 'guest' ? 'danger' : 'gray')
+                ->disabled(fn (Sale $record): bool => ! $record->hasContactAndAddress())
+                ->tooltip(fn (Sale $record): ?string => ! $record->hasContactAndAddress()
+                    ? 'Address and contact number are required to print'
+                    : null),
             Tables\Actions\Action::make('cod_note')
                 ->label('Note')
                 ->visible(fn (Sale $record): bool => (bool) $record->cod)
